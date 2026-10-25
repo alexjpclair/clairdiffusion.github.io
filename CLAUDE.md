@@ -58,19 +58,42 @@ Application SaaS (PWA) pour les personnes qui cherchent un emploi ou des clients
 
 ## Modèle de données
 
-- `profiles` : id (utilisateur Auth), nom_affiche, offre (gratuit, premium), suppression_demandee_le, created_at. L'utilisateur ne peut modifier que `nom_affiche`.
-- `societes` : id, user_id, nom (unique par utilisateur), secteur, site_web, ville, notes, created_at, updated_at.
-- `contacts` : id, user_id, societe_id, prenom, nom (obligatoire), fonction, email, telephone, telephone_2, ville, origine, notes, type, statut, dernier_echange, prochaine_relance, created_at, updated_at.
+Migrations : `20261025000001_schema.sql` (tables), `20261025000002_rls.sql` (RLS et droits par colonne), `20261025000003_fonctions.sql` (triggers, limites, quotas, suppression de compte). Après toute migration : `npm run db:reset` puis `npm run db:types` (écrit `src/types/database.ts`, jamais édité à la main).
+
+- `profiles` : id (utilisateur Auth), nom_affiche, offre (gratuit, premium), suppression_demandee_le, dernier_numero_ticket, created_at. L'utilisateur ne peut modifier que `nom_affiche`.
+- `societes` : id, user_id, nom (1 à 150 caractères, unique par utilisateur sans tenir compte des accents ni de la casse), secteur, site_web, ville, notes, created_at, updated_at.
+- `contacts` : id, user_id, societe_id (facultatif), societe_nom, prenom, nom (obligatoire), fonction, email (unique par utilisateur, en minuscules), telephone, telephone_2 (format `+` suivi de chiffres), ville, origine, notes, type, statut, dernier_echange, prochaine_relance, recherche, created_at, updated_at.
+  - `societe_nom` : copie du nom de la société, maintenue par trigger, non modifiable par l'utilisateur. Sert au tri et à la recherche en base.
+  - `recherche` : colonne générée, `normaliser()` de nom, prénom, société, email et fonction, avec index trigramme. La requête de recherche normalise aussi le terme saisi.
   - type : prospect, client, esn_recruteur, recruteur, fournisseur, partenaire, ancienne_mission, administration, banque, expertise_comptable, reseau, autre.
   - statut : a_qualifier, actif, en_veille, inactif.
-- `tickets` : id, user_id, numero (séquentiel par utilisateur), societe_id (obligatoire), contact_id, titre, description, categorie, statut, priorite, echeance, ouvert_le, resolu_le, clos_le, created_at, updated_at.
+- `tickets` : id, user_id, numero (séquentiel par utilisateur, attribué par le serveur), societe_id (obligatoire), contact_id (facultatif), titre, description, categorie, statut, priorite, priorite_rang (colonne générée, pour le tri), echeance, ouvert_le, resolu_le, clos_le, created_at, updated_at.
   - categorie : candidature, opportunite, mission, demande_client, administratif, autre.
-  - statut : nouveau, en_cours, en_attente, resolu, clos.
+  - statut : nouveau, en_cours, en_attente, resolu, clos. `resolu_le` et `clos_le` sont posés par trigger selon le statut ; la réouverture les efface.
   - priorite : basse, moyenne, haute, urgente.
-- `ticket_suivis` : id, user_id, ticket_id, type (suivi, tache, solution), contenu, created_at.
-- `filtres_favoris` : id, user_id, nom (obligatoire), criteres (JSON : recherche, type, statut, tri, ordre), created_at.
+- `ticket_suivis` : id, user_id, ticket_id, type (suivi, tache, solution), contenu, created_at. Un suivi ne se modifie pas : il se crée ou se supprime.
+- `filtres_favoris` : id, user_id, nom (1 à 60 caractères, unique par utilisateur), criteres (objet JSON : recherche, type, statut, tri, ordre), created_at.
 - Libellés et tons des badges centralisés dans `src/constants/`, jamais en dur dans un composant.
 - Énumérations en contraintes `check` (pas de type `enum`).
+
+### Règles appliquées par la base
+
+Ces règles sont garanties côté serveur. Le client les affiche, il ne les remplace jamais.
+
+- Limites de l'offre gratuite : erreur `LIMITE_OFFRE_ATTEINTE` (code `P0001`), ressource concernée dans `details` (contacts, filtres_favoris, tickets_ouverts). Message traduit dans `src/lib/erreurs.ts`.
+- Suppression d'une société : refusée tant qu'elle a des tickets (`on delete restrict`, code `23503`). Ses contacts sont seulement détachés (`societe_id` remis à null).
+- Suppression d'un contact : ses tickets sont conservés, `contact_id` remis à null. Suppression d'un ticket : ses suivis sont supprimés.
+- Doublon (nom de société, email de contact, nom de filtre) : code `23505`, affiché en erreur en ligne sur le champ.
+- Droits par colonne : seules les colonnes métier sont modifiables. Un INSERT ou UPDATE contenant `user_id`, `numero`, `societe_nom`, `offre` ou une date de ticket échoue (code `42501`). Ne jamais envoyer `user_id` : il prend la valeur `auth.uid()` par défaut.
+- Clés étrangères composites (`societe_id`, `user_id`), (`contact_id`, `user_id`), (`ticket_id`, `user_id`) : aucun rattachement possible entre deux utilisateurs.
+
+### Fonctions appelables par le client
+
+- `mes_quotas()` : offre, usage et limite de chaque ressource.
+- `demander_suppression_compte()` : renvoie la date d'effacement (demande plus 14 jours).
+- `annuler_suppression_compte()`.
+- `compte_actif()` : faux si une suppression est demandée. La RLS masque alors toutes les données : l'interface affiche l'état « compte désactivé » sans interroger les tables métier.
+- Purge : `purger_comptes_supprimes()`, lancée par pg_cron chaque nuit à 03:17 UTC (tâche `purger-comptes-supprimes`), non appelable par le client.
 
 ## Fonctionnalités du MVP
 
@@ -108,6 +131,46 @@ Hors périmètre : relances automatiques, export, statistiques, paiement.
 - `npm test` : tests Vitest. Le client Supabase est remplacé par la doublure `tests/mocks/supabase.ts` (aucun appel réseau).
 - `npm run db:test` : tests pgTAP de l'isolation et des règles métier (`supabase/tests`, outils communs dans `00_outils.psql`).
 - Parcours réels : Supabase local, emails lus dans Mailpit (http://127.0.0.1:54324), navigateur Chromium via Playwright.
+
+## Règles d'accès dans l'application
+
+- Routes publiques : `/legal/*`, `/connexion`, `/mot-de-passe-oublie`, `/definir-mot-de-passe`.
+- Routes protégées : `/contacts`, `/societes`, `/tickets`, `/import`, `/compte`. Un visiteur sans session est redirigé vers `/connexion`, puis ramené à l'adresse demandée après connexion.
+- `/connexion` et `/mot-de-passe-oublie` redirigent vers `/contacts` si une session existe.
+- Un lien d'invitation ou de réinitialisation mène à `/definir-mot-de-passe` ; un lien expiré mène à `/connexion` avec le motif. La déconnexion renvoie vers `/connexion`.
+- Le frontend ne filtre jamais par `user_id` pour la sécurité : la RLS s'en charge.
+
+## Pièges connus
+
+Installation :
+- npm 10 échoue avec Vitest 5 (« Cannot read properties of null (reading 'edgesOut') »). Utiliser `npx -y npm@11 install ...` ou `npx -y npm@11 uninstall ...`.
+- CLI shadcn (`npx shadcn@4.22.1 add ...`) : retirer le paquet `cn` parasite et relire `git diff package.json` ; déplacer les fichiers écrits dans un dossier littéral `@/` vers `src/components/ui/` ; remplacer l'import de `cn` par `@/lib/utils` ; remplacer les couleurs en dur (`bg-white`, `text-white`) par des tokens ; ajouter `pointer-coarse:h-11` sur les tailles touchables.
+- jsdom 30 demande Node 22.22.2 ou plus. L'avertissement de moteur sous Node 22.22.0 n'est pas bloquant ; ne pas activer `engine-strict`.
+
+Supabase local :
+- Si `docker ps` échoue, démarrer le démon (`setsid dockerd > /tmp/dockerd.log 2>&1 &`) et attendre qu'il réponde.
+- Démarrage allégé : `npx supabase start -x studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta`.
+- Après un arrêt brutal, attendre que le conteneur `supabase_db` soit « healthy », puis `npm run db:reset`.
+- `[auth] enable_signup = false` ferme l'inscription publique. `[auth.email] enable_signup` doit rester à `true`, sinon la connexion par email est bloquée (`email_provider_disabled`).
+- Invitations locales par l'API admin (`POST /auth/v1/invite`) avec la clé de service, depuis le terminal uniquement. Emails lisibles dans Mailpit.
+- `npx supabase status -o env` donne l'URL et les clés. Seules `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` vont dans `.env.local`.
+
+Tests pgTAP :
+- Chaque fichier commence par `begin`, `\ir 00_outils.psql`, `plan(n)` et finit par `rollback`. Données de test uniquement dans la transaction.
+- Une requête de modification en CTE se place au niveau supérieur : `with r as (update ... returning 1) select is(count(*)::int, 0, 'libellé') from r;`.
+- Un trigger qui écrit dans une table non modifiable par l'utilisateur doit être `security definer` (cas de `societes_propager_nom`).
+
+Tests Vitest :
+- `tests/contrastes.test.ts` lit `tokens.css` avec `__dirname` et `resolve` (`new URL` échoue sous jsdom).
+- La doublure Supabase notifie les écouteurs à la déconnexion, comme le vrai client : garder ce comportement.
+- `tests/rendu.tsx` fournit `afficher(chemin)` pour rendre l'application complète sur une adresse.
+
+Parcours réels (Playwright) :
+- Script `.cjs` hors du dépôt, `require('playwright')` et `chromium.launch()`. Ne jamais lancer `npx playwright install`.
+- Servir le build sur le port 5173 (`npx vite build` puis `npx vite preview --port 5173 --strictPort`), sinon les liens des emails ne redirigent pas.
+- Ne pas lancer `pkill -f "vite preview"` depuis un shell dont la commande contient cette chaîne : il se termine lui-même.
+
+Production (Supabase offre gratuite) : pas de sauvegarde automatique. Prévoir un export manuel régulier et le rappeler à l'utilisateur.
 
 ## Méthode de travail
 
