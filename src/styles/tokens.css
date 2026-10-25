@@ -1,0 +1,114 @@
+/*
+  Tokens de la charte CLAIR DIFFUSION.
+  Seule source des couleurs de l'application : aucun composant ne contient de couleur en dur.
+  Correspondance avec shadcn/ui :
+    primary   = bleu roi de la charte
+    secondary = teal d'accent de la charte
+    accent    = surface de survol discrète (convention shadcn)
+  Les contrastes texte/fond sont vérifiés par tests/contrastes.test.ts (WCAG AA).
+*/
+
+:root {
+  --radius: 0.75rem;
+
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --secondary: #0f766e;
+  --secondary-foreground: #ffffff;
+
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --success: #15803d;
+  --success-foreground: #ffffff;
+  --warning: #b45309;
+  --warning-foreground: #ffffff;
+
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #1d4ed8;
+
+  /* Tons des badges (fond, texte) */
+  --tone-bleu-bg: #dbeafe;
+  --tone-bleu-fg: #1e40af;
+  --tone-teal-bg: #ccfbf1;
+  --tone-teal-fg: #115e59;
+  --tone-violet-bg: #ede9fe;
+  --tone-violet-fg: #5b21b6;
+  --tone-ambre-bg: #fef3c7;
+  --tone-ambre-fg: #92400e;
+  --tone-rose-bg: #ffe4e6;
+  --tone-rose-fg: #9f1239;
+  --tone-vert-bg: #dcfce7;
+  --tone-vert-fg: #166534;
+  --tone-ardoise-bg: #f1f5f9;
+  --tone-ardoise-fg: #334155;
+  --tone-indigo-bg: #e0e7ff;
+  --tone-indigo-fg: #3730a3;
+  --tone-cyan-bg: #cffafe;
+  --tone-cyan-fg: #155e75;
+  --tone-orange-bg: #ffedd5;
+  --tone-orange-fg: #9a3412;
+}
+
+.dark {
+  --background: #0b1220;
+  --foreground: #e2e8f0;
+  --card: #0f172a;
+  --card-foreground: #e2e8f0;
+  --popover: #0f172a;
+  --popover-foreground: #e2e8f0;
+
+  --primary: #60a5fa;
+  --primary-foreground: #0b1220;
+  --secondary: #2dd4bf;
+  --secondary-foreground: #0b1220;
+
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: #1e293b;
+  --accent-foreground: #e2e8f0;
+
+  --destructive: #f87171;
+  --destructive-foreground: #0b1220;
+  --success: #4ade80;
+  --success-foreground: #0b1220;
+  --warning: #fbbf24;
+  --warning-foreground: #0b1220;
+
+  --border: #1e293b;
+  --input: #334155;
+  --ring: #60a5fa;
+
+  --tone-bleu-bg: #172554;
+  --tone-bleu-fg: #93c5fd;
+  --tone-teal-bg: #042f2e;
+  --tone-teal-fg: #5eead4;
+  --tone-violet-bg: #2e1065;
+  --tone-violet-fg: #c4b5fd;
+  --tone-ambre-bg: #451a03;
+  --tone-ambre-fg: #fcd34d;
+  --tone-rose-bg: #4c0519;
+  --tone-rose-fg: #fda4af;
+  --tone-vert-bg: #052e16;
+  --tone-vert-fg: #86efac;
+  --tone-ardoise-bg: #1e293b;
+  --tone-ardoise-fg: #cbd5e1;
+  --tone-indigo-bg: #1e1b4b;
+  --tone-indigo-fg: #a5b4fc;
+  --tone-cyan-bg: #083344;
+  --tone-cyan-fg: #67e8f9;
+  --tone-orange-bg: #431407;
+  --tone-orange-fg: #fdba74;
+}
