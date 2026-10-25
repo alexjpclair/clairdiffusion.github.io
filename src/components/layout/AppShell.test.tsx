@@ -1,16 +1,13 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter, RouterProvider } from 'react-router'
-import { routes } from '@/routes'
-
-function afficher(chemin: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [chemin] })
-  render(<RouterProvider router={router} />)
-  return router
-}
+import { definirSession, fausseSession } from '../../../tests/mocks/supabase'
+import { afficher } from '../../../tests/rendu'
 
 describe('coque de l\'application', () => {
-  beforeEach(() => document.documentElement.classList.remove('dark'))
+  beforeEach(() => {
+    document.documentElement.classList.remove('dark')
+    definirSession(fausseSession())
+  })
 
   it('redirige la racine vers les contacts', async () => {
     const router = afficher('/')

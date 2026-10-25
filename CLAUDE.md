@@ -22,6 +22,7 @@ Application SaaS (PWA) pour les personnes qui cherchent un emploi ou des clients
 | Cible année 1 | Moins de 100 utilisateurs. Simplicité et sécurité avant tout. |
 | Inscriptions | Sur invitation uniquement. Inscription publique désactivée dans Supabase, invitations depuis le tableau de bord Supabase. |
 | Confirmation email | Obligatoire. |
+| Configuration Auth | Fermer les inscriptions par `[auth] enable_signup = false` (tableau de bord : « Allow new users to sign up » désactivé). Ne jamais désactiver le fournisseur Email, sinon la connexion est aussi bloquée. |
 | Suppression de compte | Différée : désactivation immédiate, effacement définitif après 14 jours (tâche planifiée). |
 | Dépôt | Dépôt GitHub dédié `crm-clairdiffusion`. CI par GitHub Actions. |
 | Adresse de production | `crm.clairdiffusion.fr`, fichiers statiques chez o2switch. |
@@ -101,6 +102,12 @@ Hors périmètre : relances automatiques, export, statistiques, paiement.
 - Seule la clé publique Supabase côté client. La clé de service n'est jamais utilisée dans le frontend.
 - Données hébergées dans l'UE. Signer le DPA Supabase et le mentionner dans la politique de confidentialité.
 - Le service worker ne met jamais en cache les réponses de l'API Supabase.
+
+## Tests
+
+- `npm test` : tests Vitest. Le client Supabase est remplacé par la doublure `tests/mocks/supabase.ts` (aucun appel réseau).
+- `npm run db:test` : tests pgTAP de l'isolation et des règles métier (`supabase/tests`, outils communs dans `00_outils.psql`).
+- Parcours réels : Supabase local, emails lus dans Mailpit (http://127.0.0.1:54324), navigateur Chromium via Playwright.
 
 ## Méthode de travail
 
