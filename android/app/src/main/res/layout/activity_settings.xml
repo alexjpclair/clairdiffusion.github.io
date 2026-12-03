@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@color/brand"
+        android:gravity="center_vertical"
+        android:paddingStart="4dp"
+        android:paddingEnd="20dp">
+
+        <ImageButton
+            android:id="@+id/back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Retour"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="Parametres"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView style="@style/Section" android:layout_marginTop="0dp" android:text="Identite" />
+            <EditText android:id="@+id/firstName" style="@style/Field" android:hint="Prenom" android:inputType="textPersonName|textCapWords" />
+            <EditText android:id="@+id/lastName" style="@style/Field" android:hint="Nom" android:inputType="textPersonName|textCapWords" />
+            <EditText android:id="@+id/title" style="@style/Field" android:hint="Fonction" android:inputType="textCapSentences" />
+            <EditText android:id="@+id/company" style="@style/Field" android:hint="Entreprise" android:inputType="textCapWords" />
+
+            <TextView style="@style/Section" android:text="Coordonnees" />
+            <EditText android:id="@+id/phone" style="@style/Field" android:hint="Telephone" android:inputType="phone" />
+            <EditText android:id="@+id/email" style="@style/Field" android:hint="E-mail" android:inputType="textEmailAddress" />
+            <EditText android:id="@+id/website" style="@style/Field" android:hint="Site web (ex. www.monsite.fr)" android:inputType="textUri" />
+            <EditText android:id="@+id/linkedin" style="@style/Field" android:hint="Profil LinkedIn (lien)" android:inputType="textUri" />
+
+            <TextView style="@style/Section" android:text="Images" />
+            <include android:id="@+id/rowPhoto" layout="@layout/image_row" />
+            <include android:id="@+id/rowLogo" layout="@layout/image_row" />
+            <include android:id="@+id/rowBackground" layout="@layout/image_row" />
+
+            <TextView style="@style/Section" android:text="Avance" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Adresse de la page « Carte en ligne » publiee sur votre site."
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
+            <EditText android:id="@+id/pageUrl" style="@style/Field" android:inputType="textUri" />
+        </LinearLayout>
+    </ScrollView>
+
+    <Button
+        android:id="@+id/save"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:backgroundTint="@color/brand"
+        android:text="Enregistrer"
+        android:textColor="#FFFFFF" />
+</LinearLayout>
