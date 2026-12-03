@@ -5,23 +5,26 @@ import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Outline
 import android.nfc.NfcAdapter
 import android.nfc.cardemulation.CardEmulation
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.widget.Button
-import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.RadioGroup
 import android.widget.TextView
-import android.widget.Toast
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 
+/** Accueil : apercu de la carte, choix de ce qui est envoye, etat du NFC. */
 class MainActivity : Activity() {
 
-    private lateinit var fields: Map<String, EditText>
     private var nfcAdapter: NfcAdapter? = null
     private val service by lazy { ComponentName(this, CardHceService::class.java) }
 
@@ -30,38 +33,52 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
 
-        fields = mapOf(
-            "fn" to findViewById(R.id.firstName), "ln" to findViewById(R.id.lastName),
-            "t" to findViewById(R.id.title), "o" to findViewById(R.id.company),
-            "p" to findViewById(R.id.phone), "e" to findViewById(R.id.email),
-            "w" to findViewById(R.id.website), "li" to findViewById(R.id.linkedin),
-            "url" to findViewById(R.id.pageUrl),
-        )
-        fill(CardStore.load(this))
-
-        findViewById<Button>(R.id.save).setOnClickListener {
-            CardStore.save(this, readForm())
-            Toast.makeText(this, "Carte enregistree", Toast.LENGTH_SHORT).show()
-            refresh()
+        val openSettings = View.OnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
+        findViewById<ImageButton>(R.id.settings).setOnClickListener(openSettings)
+        findViewById<Button>(R.id.fill).setOnClickListener(openSettings)
+        findViewById<Button>(R.id.nfcSettings).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_NFC_SETTINGS))
         }
         findViewById<Button>(R.id.share).setOnClickListener {
             val send = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, CardStore.load(this@MainActivity).shareUrl())
+                putExtra(Intent.EXTRA_TEXT, shareText())
             }
             startActivity(Intent.createChooser(send, "Partager ma carte"))
         }
-        findViewById<Button>(R.id.nfcSettings).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_NFC_SETTINGS))
+
+        // Photo affichee en cercle.
+        findViewById<ImageView>(R.id.photo).apply {
+            outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) = outline.setOval(0, 0, view.width, view.height)
+            }
+            clipToOutline = true
+        }
+
+        findViewById<RadioGroup>(R.id.mode).setOnCheckedChangeListener { _, id ->
+            val mode = when (id) {
+                R.id.modeWebsite -> SendMode.WEBSITE
+                R.id.modePage -> SendMode.CARD_PAGE
+                else -> SendMode.CONTACT
+            }
+            CardStore.setMode(this, mode)
+            refreshSending()
         }
     }
 
     override fun onResume() {
         super.onResume()
-        // Quand l'application est au premier plan, notre service est prioritaire
-        // sur les autres services HCE eventuels (paiement exclu).
+        // Au premier plan, notre service est prioritaire sur les autres services HCE.
         nfcAdapter?.let { CardEmulation.getInstance(it).setPreferredService(this, service) }
-        refresh()
+        refreshCard()
+        findViewById<RadioGroup>(R.id.mode).check(
+            when (CardStore.mode(this)) {
+                SendMode.CONTACT -> R.id.modeContact
+                SendMode.WEBSITE -> R.id.modeWebsite
+                SendMode.CARD_PAGE -> R.id.modePage
+            },
+        )
+        refreshSending()
     }
 
     override fun onPause() {
@@ -69,11 +86,51 @@ class MainActivity : Activity() {
         nfcAdapter?.let { CardEmulation.getInstance(it).unsetPreferredService(this) }
     }
 
-    private fun refresh() {
+    private fun refreshCard() {
+        val c = CardStore.load(this)
+        val empty = c.isEmpty
+
+        findViewById<TextView>(R.id.name).text = if (empty) "Votre nom" else c.fullName.ifBlank { c.company }
+        findViewById<TextView>(R.id.role).text =
+            if (empty) "Fonction - Entreprise" else listOf(c.title, c.company).filter { it.isNotBlank() }.joinToString(" - ")
+        findViewById<TextView>(R.id.initials).text =
+            (c.firstName.take(1) + c.lastName.take(1)).uppercase()
+
+        fun line(id: Int, value: String) = findViewById<TextView>(id).apply {
+            text = value
+            visibility = if (value.isBlank()) View.GONE else View.VISIBLE
+        }
+        line(R.id.phone, c.phone)
+        line(R.id.email, c.email)
+        line(R.id.website, c.website.removePrefix("https://").removePrefix("http://").removeSuffix("/"))
+        line(R.id.linkedin, if (c.linkedin.isBlank()) "" else "LinkedIn")
+
+        setImage(R.id.photo, CardStore.loadImage(this, CardStore.PHOTO))
+        setImage(R.id.logo, CardStore.loadImage(this, CardStore.LOGO))
+        setImage(R.id.background, CardStore.loadImage(this, CardStore.BACKGROUND))
+
+        findViewById<Button>(R.id.fill).visibility = if (empty) View.VISIBLE else View.GONE
+    }
+
+    private fun setImage(id: Int, bmp: Bitmap?) {
+        findViewById<ImageView>(id).apply {
+            setImageBitmap(bmp)
+            visibility = if (bmp == null) View.GONE else View.VISIBLE
+        }
+    }
+
+    private fun refreshSending() {
         val card = CardStore.load(this)
-        val url = card.shareUrl()
-        findViewById<TextView>(R.id.link).text = url
-        findViewById<ImageView>(R.id.qr).setImageBitmap(qrCode(url, 600))
+        val mode = CardStore.mode(this)
+
+        findViewById<TextView>(R.id.modeHint).text = when (mode) {
+            SendMode.CONTACT -> "La personne recoit votre fiche contact (avec photo) et peut l'enregistrer. " +
+                "Fonctionne sur Android ; sur iPhone, utilisez « Carte en ligne »."
+            SendMode.WEBSITE -> if (card.website.isBlank()) "Aucun site renseigne : la carte en ligne sera envoyee."
+                else "Le telephone de la personne ouvre votre site web."
+            SendMode.CARD_PAGE -> "Le telephone de la personne ouvre une page avec votre carte et un bouton " +
+                "« Ajouter aux contacts ». Compatible Android et iPhone."
+        }
 
         val status = findViewById<TextView>(R.id.status)
         val settingsBtn = findViewById<Button>(R.id.nfcSettings)
@@ -81,34 +138,30 @@ class MainActivity : Activity() {
         val hce = packageManager.hasSystemFeature("android.hardware.nfc.hce")
         settingsBtn.visibility = View.GONE
         status.text = when {
-            adapter == null || !hce -> "Ce telephone ne permet pas l'emulation NFC. Utilisez le QR code."
+            adapter == null || !hce -> "Ce telephone ne permet pas l'envoi par NFC. Utilisez le QR code ci-dessous."
             !adapter.isEnabled -> {
                 settingsBtn.visibility = View.VISIBLE
-                "Le NFC est desactive. Activez-le pour partager votre carte."
+                "Le NFC est desactive."
             }
-            card.isEmpty -> "Renseignez vos informations puis enregistrez."
-            else -> "Pret. Ecran allume, placez le dos de votre telephone contre celui de votre contact " +
-                "(NFC active et ecran deverrouille de son cote). Il recevra un lien vers votre carte."
+            card.isEmpty -> "Renseignez d'abord vos informations (rouage en haut a droite)."
+            else -> "Pret. Ecran allume, posez le dos de votre telephone contre celui de la personne " +
+                "(NFC active et ecran deverrouille de son cote)."
         }
+
+        findViewById<ImageView>(R.id.qr).setImageBitmap(qrCode(Payload.text(this), 600))
     }
 
-    private fun fill(card: Card) {
-        fields["fn"]!!.setText(card.firstName); fields["ln"]!!.setText(card.lastName)
-        fields["t"]!!.setText(card.title); fields["o"]!!.setText(card.company)
-        fields["p"]!!.setText(card.phone); fields["e"]!!.setText(card.email)
-        fields["w"]!!.setText(card.website); fields["li"]!!.setText(card.linkedin)
-        fields["url"]!!.setText(card.pageUrl)
-    }
-
-    private fun readForm(): Card {
-        fun v(k: String) = fields[k]!!.text.toString().trim()
-        return Card(v("fn"), v("ln"), v("t"), v("o"), v("p"), v("e"), v("w"), v("li"),
-            v("url").ifBlank { Card.DEFAULT_PAGE_URL })
+    private fun shareText(): String = when (CardStore.mode(this)) {
+        // Un SMS ne transporte pas de fiche contact : on partage la carte en ligne.
+        SendMode.CONTACT -> CardStore.load(this).cardPageUrl()
+        else -> Payload.text(this)
     }
 
     private fun qrCode(text: String, size: Int): Bitmap {
         val matrix = QRCodeWriter().encode(
-            text, BarcodeFormat.QR_CODE, size, size, mapOf(EncodeHintType.MARGIN to 1),
+            text, BarcodeFormat.QR_CODE, size, size,
+            mapOf(EncodeHintType.MARGIN to 1, EncodeHintType.CHARACTER_SET to "UTF-8",
+                EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.L),
         )
         val pixels = IntArray(size * size) { i ->
             if (matrix[i % size, i / size]) Color.BLACK else Color.WHITE

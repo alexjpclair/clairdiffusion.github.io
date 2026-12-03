@@ -1,102 +1,249 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F6FA"
-    android:fitsSystemWindows="true">
+    android:background="@color/bg">
+
+    <ImageView
+        android:id="@+id/background"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:layout_height="match_parent"
+        android:fitsSystemWindows="true"
+        android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Carte de visite NFC"
-            android:textColor="#2B3467"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/status"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="#FFFFFF"
-            android:padding="12dp"
-            android:textColor="#333333"
-            android:textSize="14sp" />
+            android:layout_height="56dp"
+            android:background="@color/brand"
+            android:gravity="center_vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="8dp">
 
-        <Button
-            android:id="@+id/nfcSettings"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Ouvrir les reglages NFC"
-            android:visibility="gone" />
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/app_name"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
-        <ImageView
-            android:id="@+id/qr"
-            android:layout_width="220dp"
-            android:layout_height="220dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="16dp"
-            android:background="#FFFFFF"
-            android:contentDescription="QR code de la carte"
-            android:padding="8dp" />
+            <ImageButton
+                android:id="@+id/settings"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Parametres"
+                android:src="@drawable/ic_settings" />
+        </LinearLayout>
 
-        <TextView
-            android:id="@+id/link"
+        <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:textColor="#666666"
-            android:textIsSelectable="true"
-            android:textSize="11sp" />
+            android:layout_height="match_parent">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Mes informations"
-            android:textColor="#2B3467"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
 
-        <EditText android:id="@+id/firstName" style="@style/Field" android:hint="Prenom" android:inputType="textPersonName|textCapWords" />
-        <EditText android:id="@+id/lastName" style="@style/Field" android:hint="Nom" android:inputType="textPersonName|textCapWords" />
-        <EditText android:id="@+id/title" style="@style/Field" android:hint="Fonction" android:inputType="textCapSentences" />
-        <EditText android:id="@+id/company" style="@style/Field" android:hint="Entreprise" android:inputType="textCapWords" />
-        <EditText android:id="@+id/phone" style="@style/Field" android:hint="Telephone" android:inputType="phone" />
-        <EditText android:id="@+id/email" style="@style/Field" android:hint="E-mail" android:inputType="textEmailAddress" />
-        <EditText android:id="@+id/website" style="@style/Field" android:hint="Site web (https://...)" android:inputType="textUri" />
-        <EditText android:id="@+id/linkedin" style="@style/Field" android:hint="Profil LinkedIn (https://...)" android:inputType="textUri" />
+                <!-- Carte de visite -->
+                <LinearLayout
+                    android:id="@+id/card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/card_bg"
+                    android:elevation="6dp"
+                    android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Adresse de la page carte (avance)"
-            android:textColor="#666666"
-            android:textSize="13sp" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/card_head"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="20dp">
 
-        <EditText android:id="@+id/pageUrl" style="@style/Field" android:inputType="textUri" />
+                        <FrameLayout
+                            android:layout_width="72dp"
+                            android:layout_height="72dp"
+                            android:background="@drawable/avatar_bg">
 
-        <Button
-            android:id="@+id/save"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:backgroundTint="#2B3467"
-            android:text="Enregistrer"
-            android:textColor="#FFFFFF" />
+                            <TextView
+                                android:id="@+id/initials"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:textColor="#FFFFFF"
+                                android:textSize="24sp"
+                                android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/share"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Partager le lien (SMS, messagerie...)" />
+                            <ImageView
+                                android:id="@+id/photo"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:contentDescription="Photo"
+                                android:scaleType="centerCrop"
+                                android:visibility="gone" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/name"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="#FFFFFF"
+                                android:textSize="22sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/role"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:alpha="0.85"
+                                android:textColor="#FFFFFF"
+                                android:textSize="14sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:padding="20dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView android:id="@+id/phone" style="@style/CardLine" />
+                            <TextView android:id="@+id/email" style="@style/CardLine" />
+                            <TextView android:id="@+id/website" style="@style/CardLine" />
+                            <TextView android:id="@+id/linkedin" style="@style/CardLine" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:id="@+id/logo"
+                            android:layout_width="64dp"
+                            android:layout_height="64dp"
+                            android:layout_marginStart="12dp"
+                            android:contentDescription="Logo"
+                            android:scaleType="fitCenter"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/fill"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:backgroundTint="@color/brand"
+                    android:text="Renseigner mes informations"
+                    android:textColor="#FFFFFF"
+                    android:visibility="gone" />
+
+                <!-- Choix de l'envoi -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:background="@drawable/panel_bg"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Que voulez-vous envoyer ?"
+                        android:textColor="@color/brand"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <RadioGroup
+                        android:id="@+id/mode"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <RadioButton android:id="@+id/modeContact" style="@style/Segment" android:text="Mon contact" />
+                        <RadioButton android:id="@+id/modeWebsite" style="@style/Segment" android:layout_marginStart="6dp" android:text="Mon site" />
+                        <RadioButton android:id="@+id/modePage" style="@style/Segment" android:layout_marginStart="6dp" android:text="Carte en ligne" />
+                    </RadioGroup>
+
+                    <TextView
+                        android:id="@+id/modeHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:textColor="@color/muted"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:textColor="@color/text"
+                        android:textSize="14sp" />
+
+                    <Button
+                        android:id="@+id/nfcSettings"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Activer le NFC"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <!-- Solution de repli -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/panel_bg"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Sans NFC : QR code a scanner"
+                        android:textColor="@color/muted"
+                        android:textSize="13sp" />
+
+                    <ImageView
+                        android:id="@+id/qr"
+                        android:layout_width="200dp"
+                        android:layout_height="200dp"
+                        android:layout_marginTop="8dp"
+                        android:contentDescription="QR code" />
+
+                    <Button
+                        android:id="@+id/share"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Partager (SMS, messagerie...)" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
     </LinearLayout>
-</ScrollView>
+</FrameLayout>

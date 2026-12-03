@@ -1,14 +1,17 @@
 # Carte NFC
 
-Application Android de carte de visite. Le telephone emule un tag NFC (Host Card Emulation) qui contient un lien vers la page `carte/` du site. Le telephone qui le lit ouvre la page, qui affiche la carte et propose « Ajouter aux contacts » (fichier .vcf) et « Visiter le site ».
+Application Android de carte de visite. Le telephone emule un tag NFC (Host Card Emulation) : le telephone de la personne le lit comme un autocollant NFC et ouvre ce qu'il contient.
 
-## Fonctionnement
+## Utilisation
 
-1. Saisir ses informations dans l'application, puis Enregistrer.
-2. Ecran allume, placer le dos du telephone contre celui du contact.
-3. Le contact touche la notification ou la page qui s'ouvre, puis « Ajouter aux contacts ».
+1. Rouage en haut a droite : saisir nom, fonction, entreprise, telephone, e-mail, site, LinkedIn, et choisir photo, logo et fond d'ecran depuis la galerie.
+2. Accueil : la carte s'affiche. Choisir ce qui sera envoye :
+   - Mon contact : fiche contact (vCard, photo reduite comprise), proposee a l'enregistrement. Android uniquement.
+   - Mon site : ouvre le site web renseigne.
+   - Carte en ligne : ouvre la page `carte/` du site (coordonnees, « Ajouter aux contacts », « Visiter le site »). Android et iPhone.
+3. Ecran allume, poser le dos du telephone contre celui de la personne.
 
-Solution de repli sans NFC : le QR code affiche dans l'application, ou le bouton « Partager le lien ».
+Solution de repli sans NFC : le QR code affiche sur l'accueil, ou le bouton « Partager ».
 
 ## Confidentialite
 
@@ -19,7 +22,8 @@ Les coordonnees sont stockees uniquement sur le telephone. Dans le lien, elles s
 - Telephone emetteur : Android 7 ou plus, avec NFC et prise en charge HCE.
 - Telephone recepteur : NFC active et ecran deverrouille. Android lit le lien nativement. Sur iPhone, la lecture en arriere-plan des tags NFC existe depuis l'iPhone XS ; la lecture d'un telephone Android en emulation est a valider par un test reel.
 - Entre deux telephones, il faut parfois decaler legerement les appareils ou recommencer, car chacun alterne entre mode lecteur et mode carte.
-- La page `public/carte/index.html` doit etre publiee en ligne et l'adresse saisie dans le champ « Adresse de la page carte » de l'application.
+- Mode « Mon contact » : l'ouverture de la fiche depend de l'application Contacts installee chez la personne ; a valider par un test reel. Les iPhone n'ouvrent pas ce format en lecture NFC sans application.
+- Mode « Carte en ligne » : la page `public/carte/index.html` doit etre publiee (workflow `.github/workflows/pages.yml`) et son adresse renseignee dans Parametres > Avance.
 
 ## Structure
 
@@ -27,8 +31,10 @@ Les coordonnees sont stockees uniquement sur le telephone. Dans le lien, elles s
 | --- | --- |
 | `app/src/main/java/.../Type4Tag.kt` | Emulation d'un tag NFC Forum Type 4 en lecture seule |
 | `app/src/main/java/.../CardHceService.kt` | Service HCE appele par Android au contact d'un lecteur |
-| `app/src/main/java/.../CardStore.kt` | Stockage local et construction du lien |
-| `app/src/main/java/.../MainActivity.kt` | Formulaire, QR code, etat du NFC |
+| `app/src/main/java/.../CardStore.kt` | Stockage local, images, vCard et lien de la carte en ligne |
+| `app/src/main/java/.../Payload.kt` | Contenu envoye selon le mode choisi |
+| `app/src/main/java/.../MainActivity.kt` | Accueil : apercu de la carte, choix de l'envoi, QR code |
+| `app/src/main/java/.../SettingsActivity.kt` | Parametres : saisie des informations et des images |
 | `../public/carte/index.html` | Page de reception (carte, export vCard) |
 
 ## Compilation

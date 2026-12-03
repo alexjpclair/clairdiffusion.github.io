@@ -1,14 +1,11 @@
 package io.github.clairdiffusion.carte
 
-import android.nfc.NdefMessage
-import android.nfc.NdefRecord
-
 /**
  * Emulation d'un tag NFC Forum Type 4 (version 2.0) en lecture seule.
  *
  * Analogie : le telephone se comporte comme une carte sans contact passive.
  * Le telephone de l'ami "lit la carte" comme il lirait un autocollant NFC,
- * puis ouvre le lien qu'elle contient.
+ * puis ouvre ce qu'elle contient (fiche contact ou lien).
  *
  * Sequence lue par le lecteur :
  *  1. SELECT de l'application NDEF (AID D2760000850101)
@@ -89,7 +86,7 @@ class Type4Tag(private val ndefProvider: () -> ByteArray) {
     }
 
     companion object {
-        const val MAX_NDEF_SIZE = 0x0800 // 2048 octets, largement suffisant pour un lien
+        const val MAX_NDEF_SIZE = 0x7FFF // fiche contact avec photo reduite comprise
         private const val MAX_LE = 0xF0
 
         val NDEF_AID = hex("D2760000850101")
@@ -115,9 +112,6 @@ class Type4Tag(private val ndefProvider: () -> ByteArray) {
         val SW_FILE_NOT_FOUND = hex("6A82")
         val SW_WRONG_P1P2 = hex("6B00")
         val SW_INS_NOT_SUPPORTED = hex("6D00")
-
-        fun urlMessage(url: String): ByteArray =
-            NdefMessage(NdefRecord.createUri(url)).toByteArray()
 
         private fun hex(s: String): ByteArray =
             ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
