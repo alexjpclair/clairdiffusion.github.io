@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Carte de visite</title>
+<style>
+  :root { --brand: #2B3467; --text: #1f2333; --muted: #6b7080; --bg: #f5f6fa; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: var(--bg); color: var(--text); padding: 24px;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .card { width: 100%; max-width: 420px; background: #fff; border-radius: 16px; overflow: hidden;
+          box-shadow: 0 10px 30px rgba(43, 52, 103, .12); }
+  .head { background: var(--brand); color: #fff; padding: 28px 24px; }
+  .initials { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.15);
+              display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 20px; margin-bottom: 16px; }
+  h1 { margin: 0; font-size: 24px; }
+  .role { margin-top: 4px; opacity: .85; font-size: 15px; }
+  ul { list-style: none; margin: 0; padding: 8px 24px; }
+  li { border-bottom: 1px solid #eceef3; }
+  li:last-child { border-bottom: 0; }
+  li a { display: block; padding: 14px 0; color: var(--text); text-decoration: none; word-break: break-word; }
+  li small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+  .actions { padding: 8px 24px 24px; display: grid; gap: 10px; }
+  .btn { display: block; text-align: center; padding: 14px; border-radius: 10px; font-weight: 600;
+         font-size: 16px; text-decoration: none; border: 1px solid var(--brand); cursor: pointer; }
+  .primary { background: var(--brand); color: #fff; }
+  .secondary { background: #fff; color: var(--brand); }
+  .empty { padding: 24px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="card" id="card">
+  <div class="empty">Aucune carte a afficher.</div>
+</main>
+<script>
+(function () {
+  // Les coordonnees sont dans le fragment de l'adresse (#...) : elles ne sont pas
+  // transmises au serveur et sont uniquement lues par cette page.
+  var q = new URLSearchParams(location.hash.slice(1));
+  var c = {
+    fn: q.get('fn') || '', ln: q.get('ln') || '', t: q.get('t') || '', o: q.get('o') || '',
+    p: q.get('p') || '', e: q.get('e') || '', w: q.get('w') || '', li: q.get('li') || ''
+  };
+  var name = (c.fn + ' ' + c.ln).trim();
+  if (!name && !c.p && !c.e) return;
+
+  function el(tag, attrs, text) {
+    var n = document.createElement(tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text) n.textContent = text;
+    return n;
+  }
+  function safeUrl(u) {
+    if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    try { var x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; }
+  }
+  function esc(v) { return v.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1'); }
+
+  var web = safeUrl(c.w), linkedin = safeUrl(c.li);
+  document.title = name ? name + ' - Carte de visite' : 'Carte de visite';
+
+  var card = document.getElementById('card');
+  card.textContent = '';
+  var head = el('div', { 'class': 'head' });
+  var initials = (c.fn.charAt(0) + c.ln.charAt(0)).toUpperCase();
+  if (initials) head.appendChild(el('div', { 'class': 'initials' }, initials));
+  head.appendChild(el('h1', {}, name || c.o));
+  var role = [c.t, c.o].filter(Boolean).join(' - ');
+  if (role && name) head.appendChild(el('div', { 'class': 'role' }, role));
+  card.appendChild(head);
+
+  var list = el('ul');
+  function row(label, value, href) {
+    if (!value || !href) return;
+    var li = el('li'), a = el('a', { href: href });
+    a.appendChild(el('small', {}, label));
+    a.appendChild(document.createTextNode(value));
+    li.appendChild(a); list.appendChild(li);
+  }
+  row('Telephone', c.p, 'tel:' + c.p.replace(/[^0-9+]/g, ''));
+  row('E-mail', c.e, 'mailto:' + c.e);
+  row('Site web', web.replace(/^https?:\/\//, '').replace(/\/$/, ''), web);
+  row('LinkedIn', linkedin ? 'Voir le profil' : '', linkedin);
+  card.appendChild(list);
+
+  var vcf = ['BEGIN:VCARD', 'VERSION:3.0',
+    'N:' + esc(c.ln) + ';' + esc(c.fn) + ';;;',
+    'FN:' + esc(name || c.o)];
+  if (c.o) vcf.push('ORG:' + esc(c.o));
+  if (c.t) vcf.push('TITLE:' + esc(c.t));
+  if (c.p) vcf.push('TEL;TYPE=CELL:' + c.p);
+  if (c.e) vcf.push('EMAIL;TYPE=INTERNET:' + c.e);
+  if (web) vcf.push('URL:' + web);
+  if (linkedin) vcf.push('URL;TYPE=LinkedIn:' + linkedin);
+  vcf.push('END:VCARD');
+  var blob = new Blob([vcf.join('\r\n') + '\r\n'], { type: 'text/vcard;charset=utf-8' });
+  var file = (name || 'contact').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') + '.vcf';
+
+  var actions = el('div', { 'class': 'actions' });
+  actions.appendChild(el('a', { 'class': 'btn primary', href: URL.createObjectURL(blob), download: file },
+    'Ajouter aux contacts'));
+  if (web) actions.appendChild(el('a', { 'class': 'btn secondary', href: web }, 'Visiter le site'));
+  card.appendChild(actions);
+})();
+</script>
+</body>
+</html>
