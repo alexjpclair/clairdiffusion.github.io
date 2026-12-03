@@ -2,7 +2,10 @@ package io.github.clairdiffusion.carte
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -43,6 +46,15 @@ class SettingsActivity : Activity() {
         fields["w"]!!.setText(c.website); fields["li"]!!.setText(c.linkedin)
         fields["url"]!!.setText(c.pageUrl)
 
+        val colorField = findViewById<EditText>(R.id.color)
+        colorField.setText(c.color)
+        colorField.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, d: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, d: Int) {}
+            override fun afterTextChanged(s: Editable?) = applyColor(s.toString())
+        })
+        applyColor(c.color)
+
         for (slot in slots) {
             val row = findViewById<View>(slot.rowId)
             row.findViewById<TextView>(R.id.label).text = slot.label
@@ -63,10 +75,15 @@ class SettingsActivity : Activity() {
         findViewById<ImageButton>(R.id.back).setOnClickListener { finish() }
         findViewById<Button>(R.id.save).setOnClickListener {
             fun v(k: String) = fields[k]!!.text.toString().trim()
+            val color = Card.normalizeColor(colorField.text.toString())
+            if (color == null) {
+                colorField.error = "Code invalide : 6 caracteres hexadecimaux, ex. #2B3467"
+                return@setOnClickListener
+            }
             CardStore.save(
                 this,
                 Card(v("fn"), v("ln"), v("t"), v("o"), v("p"), v("e"), v("w"), v("li"),
-                    v("url").ifBlank { Card.DEFAULT_PAGE_URL }),
+                    v("url").ifBlank { Card.DEFAULT_PAGE_URL }, color),
             )
             Toast.makeText(this, "Carte enregistree", Toast.LENGTH_SHORT).show()
             finish()
@@ -85,6 +102,18 @@ class SettingsActivity : Activity() {
             Toast.makeText(this, "Image illisible", Toast.LENGTH_SHORT).show()
         }
         refreshImage(slot)
+    }
+
+    /** Apercu de la couleur saisie (barre du haut et pastille). */
+    private fun applyColor(code: String) {
+        val color = Card.parseColor(code) ?: return
+        findViewById<View>(R.id.toolbar).setBackgroundColor(color)
+        findViewById<Button>(R.id.save).backgroundTintList = android.content.res.ColorStateList.valueOf(color)
+        window.statusBarColor = color
+        findViewById<View>(R.id.colorPreview).background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(color)
+        }
     }
 
     private fun refreshImage(slot: ImageSlot) {

@@ -11,13 +11,28 @@ android {
         applicationId = "io.github.clairdiffusion.carte"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "2.0"
+        versionCode = 3
+        versionName = "2.1"
+    }
+
+    // Signature : la cle n'est jamais dans le depot. Elle est fournie par variables
+    // d'environnement (secrets GitHub Actions, ou export local avant compilation).
+    val keystorePath = System.getenv("CARTE_KEYSTORE_FILE")
+    signingConfigs {
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("CARTE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("CARTE_KEY_ALIAS")
+                keyPassword = System.getenv("CARTE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (keystorePath != null) signingConfig = signingConfigs.getByName("release")
         }
     }
 

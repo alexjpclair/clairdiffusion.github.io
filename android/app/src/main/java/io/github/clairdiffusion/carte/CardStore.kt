@@ -25,7 +25,11 @@ data class Card(
     val website: String = "",
     val linkedin: String = "",
     val pageUrl: String = DEFAULT_PAGE_URL,
+    val color: String = DEFAULT_COLOR,
 ) {
+    /** Couleur de la carte en entier ARGB (couleur par defaut si le code est invalide). */
+    val colorInt: Int get() = parseColor(color) ?: parseColor(DEFAULT_COLOR)!!
+
     val fullName: String get() = "$firstName $lastName".trim()
 
     val isEmpty: Boolean
@@ -42,6 +46,7 @@ data class Card(
         val params = linkedMapOf(
             "fn" to firstName, "ln" to lastName, "t" to title, "o" to company,
             "p" to phone, "e" to email, "w" to website, "li" to linkedin,
+            "c" to (normalizeColor(color)?.removePrefix("#")?.takeIf { it != DEFAULT_COLOR.removePrefix("#") } ?: ""),
         ).filterValues { it.isNotBlank() }
         val fragment = params.entries.joinToString("&") { (k, v) -> "$k=${Uri.encode(v.trim())}" }
         val base = pageUrl.trim().ifBlank { DEFAULT_PAGE_URL }.substringBefore('#')
@@ -71,6 +76,18 @@ data class Card(
     companion object {
         /** Adresse GitHub Pages du site ; modifiable dans les parametres. */
         const val DEFAULT_PAGE_URL = "https://alexjpclair.github.io/clairdiffusion.github.io/carte/"
+        const val DEFAULT_COLOR = "#2B3467"
+
+        private val HEX = Regex("^#?[0-9A-Fa-f]{6}$")
+
+        /** Renvoie le code au format #RRGGBB en majuscules, ou null s'il est invalide. */
+        fun normalizeColor(c: String): String? {
+            val t = c.trim()
+            return if (HEX.matches(t)) "#" + t.removePrefix("#").uppercase() else null
+        }
+
+        fun parseColor(c: String): Int? =
+            normalizeColor(c)?.let { (0xFF000000 or it.substring(1).toLong(16)).toInt() }
 
         fun normalizeUrl(u: String): String {
             val t = u.trim()
@@ -101,6 +118,7 @@ object CardStore {
             firstName = s("fn"), lastName = s("ln"), title = s("t"), company = s("o"),
             phone = s("p"), email = s("e"), website = s("w"), linkedin = s("li"),
             pageUrl = s("url", Card.DEFAULT_PAGE_URL),
+            color = s("color", Card.DEFAULT_COLOR),
         )
     }
 
@@ -111,6 +129,7 @@ object CardStore {
             .putString("p", card.phone).putString("e", card.email)
             .putString("w", card.website).putString("li", card.linkedin)
             .putString("url", card.pageUrl)
+            .putString("color", card.color)
             .apply()
     }
 

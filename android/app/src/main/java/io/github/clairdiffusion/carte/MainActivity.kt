@@ -5,7 +5,10 @@ import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.content.res.ColorStateList
 import android.graphics.Outline
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.nfc.NfcAdapter
 import android.nfc.cardemulation.CardEmulation
 import android.os.Bundle
@@ -110,6 +113,34 @@ class MainActivity : Activity() {
         setImage(R.id.background, CardStore.loadImage(this, CardStore.BACKGROUND))
 
         findViewById<Button>(R.id.fill).visibility = if (empty) View.VISIBLE else View.GONE
+        applyColor(c.colorInt)
+    }
+
+    /** Applique la couleur choisie dans les parametres a l'interface. */
+    private fun applyColor(color: Int) {
+        val density = resources.displayMetrics.density
+        window.statusBarColor = color
+        findViewById<View>(R.id.toolbar).setBackgroundColor(color)
+        findViewById<View>(R.id.cardHead).background = GradientDrawable().apply {
+            setColor(color)
+            val r = 16 * density
+            cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+        }
+        findViewById<Button>(R.id.fill).backgroundTintList = ColorStateList.valueOf(color)
+
+        val checked = intArrayOf(android.R.attr.state_checked)
+        val textColors = ColorStateList(arrayOf(checked, intArrayOf()), intArrayOf(Color.WHITE, color))
+        for (id in listOf(R.id.modeContact, R.id.modeWebsite, R.id.modePage)) {
+            findViewById<android.widget.RadioButton>(id).apply {
+                background = StateListDrawable().apply {
+                    addState(checked, GradientDrawable().apply { setColor(color); cornerRadius = 8 * density })
+                    addState(intArrayOf(), GradientDrawable().apply {
+                        setColor(Color.WHITE); cornerRadius = 8 * density; setStroke(density.toInt().coerceAtLeast(1), color)
+                    })
+                }
+                setTextColor(textColors)
+            }
+        }
     }
 
     private fun setImage(id: Int, bmp: Bitmap?) {

@@ -7,6 +7,7 @@
     android:orientation="vertical">
 
     <LinearLayout
+        android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:background="@color/brand"
@@ -54,6 +55,30 @@
             <EditText android:id="@+id/email" style="@style/Field" android:hint="E-mail" android:inputType="textEmailAddress" />
             <EditText android:id="@+id/website" style="@style/Field" android:hint="Site web (ex. www.monsite.fr)" android:inputType="textUri" />
             <EditText android:id="@+id/linkedin" style="@style/Field" android:hint="Profil LinkedIn (lien)" android:inputType="textUri" />
+
+            <TextView style="@style/Section" android:text="Couleur de la carte" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/color"
+                    style="@style/Field"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:digits="#0123456789abcdefABCDEF"
+                    android:hint="Code couleur (ex. #2B3467)"
+                    android:inputType="textNoSuggestions|textCapCharacters"
+                    android:maxLength="7" />
+
+                <View
+                    android:id="@+id/colorPreview"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="12dp" />
+            </LinearLayout>
 
             <TextView style="@style/Section" android:text="Images" />
             <include android:id="@+id/rowPhoto" layout="@layout/image_row" />
