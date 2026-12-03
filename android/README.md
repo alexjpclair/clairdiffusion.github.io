@@ -4,7 +4,7 @@ Application Android de carte de visite. Le telephone emule un tag NFC (Host Card
 
 ## Utilisation
 
-1. Rouage en haut a droite : saisir nom, fonction, entreprise, telephone, e-mail, site, LinkedIn, et choisir photo, logo et fond d'ecran depuis la galerie.
+1. Rouage en haut a droite : saisir nom, fonction, entreprise, telephone, e-mail, site, LinkedIn, choisir la couleur de la carte (code hexadecimal) et la photo, le logo et le fond d'ecran depuis la galerie.
 2. Accueil : la carte s'affiche. Choisir ce qui sera envoye :
    - Mon contact : fiche contact (vCard, photo reduite comprise), proposee a l'enregistrement. Android uniquement.
    - Mon site : ouvre le site web renseigne.
@@ -45,6 +45,21 @@ cd android
 ```
 
 L'APK est produit dans `app/build/outputs/apk/debug/app-debug.apk`. Il necessite le SDK Android (plateforme 35) et JDK 17 ou plus.
+
+## Signature et APK automatique
+
+L'APK de version (release) est signe avec une cle qui n'est jamais dans le depot. A chaque modification de `android/` sur `main`, le workflow `.github/workflows/android.yml` compile, teste et publie l'APK signe dans l'onglet Actions (artefact `CarteNFC-apk`).
+
+Secrets a declarer dans Settings > Secrets and variables > Actions : `CARTE_KEYSTORE_BASE64`, `CARTE_KEYSTORE_PASSWORD`, `CARTE_KEY_ALIAS`, `CARTE_KEY_PASSWORD`.
+
+Conserver une copie de la cle hors de GitHub : sans elle, une mise a jour impose de desinstaller l'application.
+
+Compilation locale signee :
+
+```
+export CARTE_KEYSTORE_FILE=/chemin/carte-nfc.jks CARTE_KEYSTORE_PASSWORD=... CARTE_KEY_ALIAS=carte CARTE_KEY_PASSWORD=...
+./gradlew assembleRelease
+```
 
 ## References
 

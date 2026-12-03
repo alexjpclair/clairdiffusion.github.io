@@ -44,6 +44,8 @@
     fn: q.get('fn') || '', ln: q.get('ln') || '', t: q.get('t') || '', o: q.get('o') || '',
     p: q.get('p') || '', e: q.get('e') || '', w: q.get('w') || '', li: q.get('li') || ''
   };
+  var color = q.get('c') || '';
+  if (/^[0-9A-Fa-f]{6}$/.test(color)) document.documentElement.style.setProperty('--brand', '#' + color);
   var name = (c.fn + ' ' + c.ln).trim();
   if (!name && !c.p && !c.e) return;
 
